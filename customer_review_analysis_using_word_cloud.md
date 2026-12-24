@@ -195,3 +195,140 @@ word_frequency <- data.frame(
 
 print(word_frequency)
 ```
+```r
+
+# =====================================================
+# PROJECT: CUSTOMER REVIEW ANALYSIS USING WORD CLOUD
+# =====================================================
+
+# STEP 1: Install and load packages
+
+# install.packages(c("tm", "wordcloud"))
+
+library(tm)
+library(wordcloud)
+
+
+# STEP 2: Create customer review dataset
+
+reviews <- data.frame(
+  ReviewID = 1:5,
+  
+  Rating = c(5, 4, 2, 1, 5),
+  
+  Text = c(
+    "The product quality is great and shipping was fast",
+    "Excellent product with amazing quality and good service",
+    "Product delivery was slow and packaging was poor",
+    "Very bad product quality and poor customer service",
+    "Great product, fast delivery and excellent quality"
+  )
+)
+
+# Display dataset
+print(reviews)
+
+
+# STEP 3: Convert text into a corpus
+
+corpus <- VCorpus(VectorSource(reviews$Text))
+
+
+# STEP 4: Convert text into lowercase
+
+corpus <- tm_map(
+  corpus,
+  content_transformer(tolower)
+)
+
+
+# STEP 5: Remove punctuation
+
+corpus <- tm_map(
+  corpus,
+  removePunctuation
+)
+
+
+# STEP 6: Remove numbers
+
+corpus <- tm_map(
+  corpus,
+  removeNumbers
+)
+
+
+# STEP 7: Remove unnecessary English words
+
+corpus <- tm_map(
+  corpus,
+  removeWords,
+  stopwords("english")
+)
+
+
+# STEP 8: Remove extra spaces
+
+corpus <- tm_map(
+  corpus,
+  stripWhitespace
+)
+
+
+# STEP 9: Display cleaned reviews
+
+cleaned_reviews <- sapply(
+  corpus,
+  as.character
+)
+
+print(cleaned_reviews)
+
+
+# STEP 10: Create Term Document Matrix
+
+dtm <- TermDocumentMatrix(corpus)
+
+# Convert matrix into a normal R matrix
+m <- as.matrix(dtm)
+
+print(m)
+
+
+# STEP 11: Calculate word frequency
+
+freq <- sort(
+  rowSums(m),
+  decreasing = TRUE
+)
+
+# Display word frequency
+print(freq)
+
+
+# STEP 12: Generate Word Cloud
+
+set.seed(123)
+
+wordcloud(
+  words = names(freq),
+  freq = freq,
+  min.freq = 1,
+  max.words = 50,
+  random.order = FALSE,
+  colors = rainbow(8)
+)
+
+
+# STEP 13: Create frequency data frame
+
+word_frequency <- data.frame(
+  Word = names(freq),
+  Frequency = as.numeric(freq)
+)
+
+print(word_frequency)
+
+
+```
+
